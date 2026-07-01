@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Verbos – Spanisch A1/A2</title>
+
+<!-- PWA: Als App auf dem Homescreen installierbar -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Verbos">
+<meta name="theme-color" content="#0f1117">
+<link rel="manifest" href="manifest.json">
+
+<!-- App-Icon (inline SVG als Data-URL, kein extra File nötig) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%230f1117'/%3E%3Ctext x='256' y='340' font-size='280' text-anchor='middle' font-family='Georgia,serif' fill='%23e8c96d'%3EV%3C/text%3E%3C/svg%3E">
+
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;1,300&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--surface:#1a1d27;--card:#22263a;--border:#2e3350;
+  --gold:#e8c96d;--golddim:rgba(232,201,109,0.12);--teal:#5ecbbb;
+  --red:#e07070;--green:#5ec98a;--amber:#e0a85e;--text:#e8e4d9;--muted:#7a7f9a;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 16px 60px}
+h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(1.8rem,5vw,2.8rem);
+  color:var(--gold);letter-spacing:-.02em;text-align:center;margin-bottom:4px}
+.sub{color:var(--muted);font-size:.83rem;text-align:center;margin-bottom:24px}
+.tabs{display:flex;gap:5px;margin-bottom:18px;background:var(--surface);
+  padding:5px;border-radius:12px;border:1px solid var(--border);flex-wrap:wrap}
+.tab{padding:7px 13px;border-radius:8px;border:none;background:transparent;
+  color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.8rem;cursor:pointer;transition:all .2s}
+.tab.active{background:var(--gold);color:#0f1117;font-weight:500}
+.wrap{width:100%;max-width:660px}
+.settings{background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px}
+.settings label{font-size:.78rem;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.settings select{background:var(--card);border:1px solid var(--border);color:var(--text);
+  padding:5px 8px;border-radius:7px;font-family:'DM Sans',sans-serif;font-size:.8rem;cursor:pointer;max-width:220px}
+.scorebar{display:flex;justify-content:space-between;margin-bottom:10px}
+.pill{background:var(--golddim);border:1px solid rgba(232,201,109,.3);border-radius:999px;
+  padding:3px 13px;font-size:.78rem;color:var(--gold);font-weight:500}
+.streak{font-size:.78rem;color:var(--muted)}.streak b{color:var(--teal)}
+.pbar-wrap{background:var(--card);border-radius:999px;height:4px;overflow:hidden;margin-bottom:14px}
+.pbar{height:100%;background:var(--gold);border-radius:999px;transition:width .3s}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:22px 20px 18px;margin-bottom:12px}
+.badge{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px}
+.topic-tag{display:inline-block;background:var(--golddim);border:1px solid rgba(232,201,109,.25);
+  color:var(--gold);border-radius:999px;padding:2px 11px;font-size:.7rem;margin-bottom:10px}
+.question-text{font-family:'Fraunces',serif;font-size:clamp(1.25rem,4vw,1.6rem);font-weight:300;
+  font-style:italic;color:var(--gold);line-height:1.35;margin-bottom:2px}
+.question-text b{font-weight:600;font-style:normal;color:var(--gold)}
+.q-meta{font-size:.78rem;color:var(--muted);margin-top:4px}
+hr{border:none;border-top:1px solid var(--border);margin:14px 0}
+.prow{display:flex;align-items:center;gap:10px}
+.pro{font-size:.92rem;color:var(--teal);font-weight:500;min-width:86px}
+input.ans{flex:1;background:var(--card);border:2px solid var(--border);border-radius:9px;
+  padding:8px 12px;font-family:'DM Sans',sans-serif;font-size:.92rem;color:var(--text);outline:none;width:100%}
+input.ans:focus{border-color:var(--gold)}
+input.ans.ok{border-color:var(--green);background:rgba(94,201,138,.08)}
+input.ans.bad{border-color:var(--red);background:rgba(224,112,112,.08)}
+input.ans.retry{border-color:var(--amber);background:rgba(224,168,94,.07)}
+.sol{font-size:.85rem;margin-top:8px;padding:8px 12px;border-radius:8px;display:none}
+.sol.ok{background:rgba(94,201,138,.1);border:1px solid rgba(94,201,138,.3);color:var(--green);display:block}
+.sol.bad{background:rgba(224,112,112,.08);border:1px solid rgba(224,112,112,.25);color:var(--red);display:block}
+.hint-box{font-size:.83rem;margin-top:8px;padding:9px 12px;border-radius:8px;display:none;
+  background:rgba(224,168,94,.09);border:1px solid rgba(224,168,94,.3);color:var(--amber)}
+.hint-box.show{display:block}
+.hint-box .hb-label{font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:3px}
+.reveal-de{font-size:.78rem;color:var(--muted);margin-top:6px;display:none}
+.reveal-de.show{display:block}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cbtn{background:var(--card);border:2px solid var(--border);border-radius:9px;
+  padding:10px 13px;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--text);
+  cursor:pointer;transition:all .15s;text-align:left}
+.cbtn:hover:not([disabled]){border-color:var(--gold);color:var(--gold)}
+.cbtn.ok{border-color:var(--green)!important;background:rgba(94,201,138,.12);color:var(--green)}
+.cbtn.bad{border-color:var(--red)!important;background:rgba(224,112,112,.1);color:var(--red)}
+table.ct{width:100%;border-collapse:collapse}
+table.ct td{padding:6px 3px;border-bottom:1px solid var(--border)}
+table.ct tr:last-child td{border-bottom:none}
+table.ct .tp{color:var(--teal);font-size:.85rem;width:92px}
+input.ti{background:var(--card);border:1.5px solid var(--border);border-radius:7px;
+  padding:6px 8px;font-family:'DM Sans',sans-serif;font-size:.85rem;color:var(--text);
+  outline:none;width:100%}
+input.ti:focus{border-color:var(--gold)}
+input.ti.ok{border-color:var(--green);background:rgba(94,201,138,.08)}
+input.ti.bad{border-color:var(--red);background:rgba(224,112,112,.08)}
+.tsol{font-size:.78rem;color:var(--red);display:block;margin-top:2px}
+.chars{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.ch{background:var(--card);border:1px solid var(--border);color:var(--teal);
+  padding:3px 9px;border-radius:6px;font-size:.82rem;cursor:pointer;font-family:'DM Sans',sans-serif}
+.ch:hover{border-color:var(--teal)}
+.btns{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.bp{padding:9px 20px;border-radius:9px;border:none;font-family:'DM Sans',sans-serif;
+  font-size:.86rem;font-weight:500;cursor:pointer;background:var(--gold);color:#0f1117}
+.bp:hover{background:#f0d47a}
+.bg{padding:9px 20px;border-radius:9px;border:1px solid var(--border);
+  font-family:'DM Sans',sans-serif;font-size:.86rem;cursor:pointer;
+  background:transparent;color:var(--muted)}
+.bg:hover{border-color:var(--gold);color:var(--gold)}
+.tq{font-size:1rem;line-height:1.5;margin-bottom:3px}
+.th{font-size:.76rem;color:var(--muted);margin-bottom:10px}
+input.tans{width:100%;background:var(--card);border:2px solid var(--border);border-radius:9px;
+  padding:9px 13px;font-family:'DM Sans',sans-serif;font-size:.92rem;color:var(--text);outline:none}
+input.tans:focus{border-color:var(--gold)}
+input.tans.ok{border-color:var(--green);background:rgba(94,201,138,.08)}
+input.tans.bad{border-color:var(--red);background:rgba(224,112,112,.08)}
+input.tans.retry{border-color:var(--amber);background:rgba(224,168,94,.07)}
+</style>
+</head>
+<body>
+<h1>Verbos</h1>
+<p class="sub">Spanisch A1/A2 · Konjugationen nach Themen üben</p>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchMode('quiz')">🎯 Quiz</button>
+  <button class="tab" onclick="switchMode('mc')">🔤 Auswahl</button>
+  <button class="tab" onclick="switchMode('table')">📋 Tabelle</button>
+  <button class="tab" onclick="switchMode('transl')">🇩🇪 Übersetzung</button>
+</div>
+
+<div class="wrap" id="root"></div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+const VERBS = [
+  {inf:'llamarse',de:'heißen',type:'ref',topic:'vorstellen',
+   p:['me llamo','te llamas','se llama','nos llamamos','os llamáis','se llaman'],
+   r:['me llamé','te llamaste','se llamó','nos llamamos','os llamasteis','se llamaron'],
+   f:['me llamaré','te llamarás','se llamará','nos llamaremos','os llamaréis','se llamarán']},
+  {inf:'ser',de:'sein (dauerhaft)',type:'irr',topic:'vorstellen',
+   p:['soy','eres','es','somos','sois','son'],
+   r:['fui','fuiste','fue','fuimos','fuisteis','fueron'],
+   f:['seré','serás','será','seremos','seréis','serán']},
+  {inf:'tener',de:'haben',type:'irr',topic:'vorstellen',
+   p:['tengo','tienes','tiene','tenemos','tenéis','tienen'],
+   r:['tuve','tuviste','tuvo','tuvimos','tuvisteis','tuvieron'],
+   f:['tendré','tendrás','tendrá','tendremos','tendréis','tendrán']},
+  {inf:'vivir',de:'leben / wohnen',type:'ir',topic:'vorstellen',
+   p:['vivo','vives','vive','vivimos','vivís','viven'],
+   r:['viví','viviste','vivió','vivimos','vivisteis','vivieron'],
+   f:['viviré','vivirás','vivirá','viviremos','viviréis','vivirán']},
+  {inf:'trabajar',de:'arbeiten',type:'ar',topic:'vorstellen',
+   p:['trabajo','trabajas','trabaja','trabajamos','trabajáis','trabajan'],
+   r:['trabajé','trabajaste','trabajó','trabajamos','trabajasteis','trabajaron'],
+   f:['trabajaré','trabajarás','trabajará','trabajaremos','trabajaréis','trabajarán']},
+  {inf:'estudiar',de:'lernen / studieren',type:'ar',topic:'vorstellen',
+   p:['estudio','estudias','estudia','estudiamos','estudiáis','estudian'],
+   r:['estudié','estudiaste','estudió','estudiamos','estudiasteis','estudiaron'],
+   f:['estudiaré','estudiarás','estudiará','estudiaremos','estudiaréis','estudiarán']},
+  {inf:'conocer',de:'kennen / kennenlernen',type:'irr',topic:'vorstellen',
+   p:['conozco','conoces','conoce','conocemos','conocéis','conocen'],
+   r:['conocí','conociste','conoció','conocimos','conocisteis','conocieron'],
+   f:['conoceré','conocerás','conocerá','conoceremos','conoceréis','conocerán']},
+  {inf:'hablar',de:'sprechen',type:'ar',topic:'vorstellen',
+   p:['hablo','hablas','habla','hablamos','habláis','hablan'],
+   r:['hablé','hablaste','habló','hablamos','hablasteis','hablaron'],
+   f:['hablaré','hablarás','hablará','hablaremos','hablaréis','hablarán']},
+  {inf:'levantarse',de:'aufstehen',type:'ref',topic:'alltag',
+   p:['me levanto','te levantas','se levanta','nos levantamos','os levantáis','se levantan'],
+   r:['me levanté','te levantaste','se levantó','nos levantamos','os levantasteis','se levantaron'],
+   f:['me levantaré','te levantarás','se levantará','nos levantaremos','os levantaréis','se levantarán']},
+  {inf:'despertarse',de:'aufwachen',type:'ref',topic:'alltag',
+   p:['me despierto','te despiertas','se despierta','nos despertamos','os despertáis','se despiertan'],
+   r:['me desperté','te despertaste','se despertó','nos despertamos','os despertasteis','se despertaron'],
+   f:['me despertaré','te despertarás','se despertará','nos despertaremos','os despertaréis','se despertarán']},
+  {inf:'ducharse',de:'duschen',type:'ref',topic:'alltag',
+   p:['me ducho','te duchas','se ducha','nos duchamos','os ducháis','se duchan'],
+   r:['me duché','te duchaste','se duchó','nos duchamos','os duchasteis','se ducharon'],
+   f:['me ducharé','te ducharás','se duchará','nos ducharemos','os ducharéis','se ducharán']},
+  {inf:'acostarse',de:'schlafen gehen',type:'ref',topic:'alltag',
+   p:['me acuesto','te acuestas','se acuesta','nos acostamos','os acostáis','se acuestan'],
+   r:['me acosté','te acostaste','se acostó','nos acostamos','os acostasteis','se acostaron'],
+   f:['me acostaré','te acostarás','se acostará','nos acostaremos','os acostaréis','se acostarán']},
+  {inf:'dormir',de:'schlafen',type:'irr',topic:'alltag',
+   p:['duermo','duermes','duerme','dormimos','dormís','duermen'],
+   r:['dormí','dormiste','durmió','dormimos','dormisteis','durmieron'],
+   f:['dormiré','dormirás','dormirá','dormiremos','dormiréis','dormirán']},
+  {inf:'salir',de:'ausgehen / weggehen',type:'irr',topic:'alltag',
+   p:['salgo','sales','sale','salimos','salís','salen'],
+   r:['salí','saliste','salió','salimos','salisteis','salieron'],
+   f:['saldré','saldrás','saldrá','saldremos','saldréis','saldrán']},
+  {inf:'hacer',de:'machen / tun',type:'irr',topic:'alltag',
+   p:['hago','haces','hace','hacemos','hacéis','hacen'],
+   r:['hice','hiciste','hizo','hicimos','hicisteis','hicieron'],
+   f:['haré','harás','hará','haremos','haréis','harán']},
+  {inf:'volver',de:'zurückkommen',type:'irr',topic:'alltag',
+   p:['vuelvo','vuelves','vuelve','volvemos','volvéis','vuelven'],
+   r:['volví','volviste','volvió','volvimos','volvisteis','volvieron'],
+   f:['volveré','volverás','volverá','volveremos','volveréis','volverán']},
+  {inf:'sentarse',de:'sich setzen',type:'ref',topic:'alltag',
+   p:['me siento','te sientas','se sienta','nos sentamos','os sentáis','se sientan'],
+   r:['me senté','te sentaste','se sentó','nos sentamos','os sentasteis','se sentaron'],
+   f:['me sentaré','te sentarás','se sentará','nos sentaremos','os sentaréis','se sentarán']},
+  {inf:'quedarse',de:'bleiben',type:'ref',topic:'alltag',
+   p:['me quedo','te quedas','se queda','nos quedamos','os quedáis','se quedan'],
+   r:['me quedé','te quedaste','se quedó','nos quedamos','os quedasteis','se quedaron'],
+   f:['me quedaré','te quedarás','se quedará','nos quedaremos','os quedaréis','se quedarán']},
+  {inf:'viajar',de:'reisen',type:'ar',topic:'reisen',
+   p:['viajo','viajas','viaja','viajamos','viajáis','viajan'],
+   r:['viajé','viajaste','viajó','viajamos','viajasteis','viajaron'],
+   f:['viajaré','viajarás','viajará','viajaremos','viajaréis','viajarán']},
+  {inf:'ir',de:'gehen / fahren',type:'irr',topic:'reisen',
+   p:['voy','vas','va','vamos','vais','van'],
+   r:['fui','fuiste','fue','fuimos','fuisteis','fueron'],
+   f:['iré','irás','irá','iremos','iréis','irán']},
+  {inf:'venir',de:'kommen',type:'irr',topic:'reisen',
+   p:['vengo','vienes','viene','venimos','venís','vienen'],
+   r:['vine','viniste','vino','vinimos','vinisteis','vinieron'],
+   f:['vendré','vendrás','vendrá','vendremos','vendréis','vendrán']},
+  {inf:'llegar',de:'ankommen',type:'ar',topic:'reisen',
+   p:['llego','llegas','llega','llegamos','llegáis','llegan'],
+   r:['llegué','llegaste','llegó','llegamos','llegasteis','llegaron'],
+   f:['llegaré','llegarás','llegará','llegaremos','llegaréis','llegarán']},
+  {inf:'subir',de:'hochgehen / einsteigen',type:'ir',topic:'reisen',
+   p:['subo','subes','sube','subimos','subís','suben'],
+   r:['subí','subiste','subió','subimos','subisteis','subieron'],
+   f:['subiré','subirás','subirá','subiremos','subiréis','subirán']},
+  {inf:'llevar',de:'tragen / mitnehmen',type:'ar',topic:'reisen',
+   p:['llevo','llevas','lleva','llevamos','lleváis','llevan'],
+   r:['llevé','llevaste','llevó','llevamos','llevasteis','llevaron'],
+   f:['llevaré','llevarás','llevará','llevaremos','llevaréis','llevarán']},
+  {inf:'volar',de:'fliegen',type:'irr',topic:'reisen',
+   p:['vuelo','vuelas','vuela','volamos','voláis','vuelan'],
+   r:['volé','volaste','voló','volamos','volasteis','volaron'],
+   f:['volaré','volarás','volará','volaremos','volaréis','volarán']},
+  {inf:'reservar',de:'reservieren / buchen',type:'ar',topic:'reisen',
+   p:['reservo','reservas','reserva','reservamos','reserváis','reservan'],
+   r:['reservé','reservaste','reservó','reservamos','reservasteis','reservaron'],
+   f:['reservaré','reservarás','reservará','reservaremos','reservaréis','reservarán']},
+  {inf:'perder',de:'verlieren / verpassen',type:'irr',topic:'reisen',
+   p:['pierdo','pierdes','pierde','perdemos','perdéis','pierden'],
+   r:['perdí','perdiste','perdió','perdimos','perdisteis','perdieron'],
+   f:['perderé','perderás','perderá','perderemos','perderéis','perderán']},
+  {inf:'llover',de:'regnen',type:'irr',topic:'wetter',impersonal:true,
+   p:['lluevo','llueves','llueve','llovemos','llovéis','llueven'],
+   r:['llové','lloviste','llovió','llovimos','llovisteis','llovieron'],
+   f:['lloveré','lloverás','lloverá','loveremos','lloveréis','loverán']},
+  {inf:'nevar',de:'schneien',type:'irr',topic:'wetter',impersonal:true,
+   p:['nievo','nievas','nieva','nevamos','nieváis','nievan'],
+   r:['nevé','nevaste','nevó','nevamos','nevasteis','nevaron'],
+   f:['nevaré','nevarás','nevará','nevaremos','nevaréis','nevarán']},
+  {inf:'estar',de:'sein (Zustand/Ort)',type:'irr',topic:'wetter',
+   p:['estoy','estás','está','estamos','estáis','están'],
+   r:['estuve','estuviste','estuvo','estuvimos','estuvisteis','estuvieron'],
+   f:['estaré','estarás','estará','estaremos','estaréis','estarán']},
+  {inf:'comer',de:'essen',type:'er',topic:'essen',
+   p:['como','comes','come','comemos','coméis','comen'],
+   r:['comí','comiste','comió','comimos','comisteis','comieron'],
+   f:['comeré','comerás','comerá','comeremos','comeréis','comerán']},
+  {inf:'beber',de:'trinken',type:'er',topic:'essen',
+   p:['bebo','bebes','bebe','bebemos','bebéis','beben'],
+   r:['bebí','bebiste','bebió','bebimos','bebisteis','bebieron'],
+   f:['beberé','beberás','beberá','beberemos','beberéis','beberán']},
+  {inf:'cocinar',de:'kochen',type:'ar',topic:'essen',
+   p:['cocino','cocinas','cocina','cocinamos','cocináis','cocinan'],
+   r:['cociné','cocinaste','cocinó','cocinamos','cocinasteis','cocinaron'],
+   f:['cocinaré','cocinarás','cocinará','cocinaremos','cocinaréis','cocinarán']},
+  {inf:'pedir',de:'bestellen / bitten',type:'irr',topic:'essen',
+   p:['pido','pides','pide','pedimos','pedís','piden'],
+   r:['pedí','pediste','pidió','pedimos','pedisteis','pidieron'],
+   f:['pediré','pedirás','pedirá','pediremos','pediréis','pedirán']},
+  {inf:'probar',de:'probieren / kosten',type:'irr',topic:'essen',
+   p:['pruebo','pruebas','prueba','probamos','probáis','prueban'],
+   r:['probé','probaste','probó','probamos','probasteis','probaron'],
+   f:['probaré','probarás','probará','probaremos','probaréis','probarán']},
+  {inf:'desayunar',de:'frühstücken',type:'ar',topic:'essen',
+   p:['desayuno','desayunas','desayuna','desayunamos','desayunáis','desayunan'],
+   r:['desayuné','desayunaste','desayunó','desayunamos','desayunasteis','desayunaron'],
+   f:['desayunaré','desayunarás','desayunará','desayunaremos','desayunaréis','desayunarán']},
+  {inf:'jugar',de:'spielen',type:'irr',topic:'freizeit',
+   p:['juego','juegas','juega','jugamos','jugáis','juegan'],
+   r:['jugué','jugaste','jugó','jugamos','jugasteis','jugaron'],
+   f:['jugaré','jugarás','jugará','jugaremos','jugaréis','jugarán']},
+  {inf:'leer',de:'lesen',type:'er',topic:'freizeit',
+   p:['leo','lees','lee','leemos','leéis','leen'],
+   r:['leí','leíste','leyó','leímos','leísteis','leyeron'],
+   f:['leeré','leerás','leerá','leeremos','leeréis','leerán']},
+  {inf:'escuchar',de:'zuhören',type:'ar',topic:'freizeit',
+   p:['escucho','escuchas','escucha','escuchamos','escucháis','escuchan'],
+   r:['escuché','escuchaste','escuchó','escuchamos','escuchasteis','escucharon'],
+   f:['escucharé','escucharás','escuchará','escucharemos','escucharéis','escucharán']},
+  {inf:'mirar',de:'schauen / ansehen',type:'ar',topic:'freizeit',
+   p:['miro','miras','mira','miramos','miráis','miran'],
+   r:['miré','miraste','miró','miramos','mirasteis','miraron'],
+   f:['miraré','mirarás','mirará','miraremos','miraréis','mirarán']},
+  {inf:'correr',de:'laufen / rennen',type:'er',topic:'freizeit',
+   p:['corro','corres','corre','corremos','corréis','corren'],
+   r:['corrí','corriste','corrió','corrimos','corristeis','corrieron'],
+   f:['correré','correrás','correrá','correremos','correréis','correrán']},
+  {inf:'bailar',de:'tanzen',type:'ar',topic:'freizeit',
+   p:['bailo','bailas','baila','bailamos','bailáis','bailan'],
+   r:['bailé','bailaste','bailó','bailamos','bailasteis','bailaron'],
+   f:['bailaré','bailarás','bailará','bailaremos','bailaréis','bailarán']},
+  {inf:'poder',de:'können (Möglichkeit)',type:'irr',topic:'arbeit',
+   p:['puedo','puedes','puede','podemos','podéis','pueden'],
+   r:['pude','pudiste','pudo','pudimos','pudisteis','pudieron'],
+   f:['podré','podrás','podrá','podremos','podréis','podrán']},
+  {inf:'saber',de:'wissen / können (Fähigkeit)',type:'irr',topic:'arbeit',
+   p:['sé','sabes','sabe','sabemos','sabéis','saben'],
+   r:['supe','supiste','supo','supimos','supisteis','supieron'],
+   f:['sabré','sabrás','sabrá','sabremos','sabréis','sabrán']},
+  {inf:'empezar',de:'anfangen / beginnen',type:'irr',topic:'arbeit',
+   p:['empiezo','empiezas','empieza','empezamos','empezáis','empiezan'],
+   r:['empecé','empezaste','empezó','empezamos','empezasteis','empezaron'],
+   f:['empezaré','empezarás','empezará','empezaremos','empezaréis','empezarán']},
+  {inf:'acabar',de:'beenden / aufhören',type:'ar',topic:'arbeit',
+   p:['acabo','acabas','acaba','acabamos','acabáis','acaban'],
+   r:['acabé','acabaste','acabó','acabamos','acabasteis','acabaron'],
+   f:['acabaré','acabarás','acabará','acabaremos','acabaréis','acabarán']},
+  {inf:'necesitar',de:'brauchen',type:'ar',topic:'arbeit',
+   p:['necesito','necesitas','necesita','necesitamos','necesitáis','necesitan'],
+   r:['necesité','necesitaste','necesitó','necesitamos','necesitasteis','necesitaron'],
+   f:['necesitaré','necesitarás','necesitará','necesitaremos','necesitaréis','necesitarán']},
+  {inf:'escribir',de:'schreiben',type:'ir',topic:'arbeit',
+   p:['escribo','escribes','escribe','escribimos','escribís','escriben'],
+   r:['escribí','escribiste','escribió','escribimos','escribisteis','escribieron'],
+   f:['escribiré','escribirás','escribirá','escribiremos','escribiréis','escribirán']},
+  {inf:'pensar',de:'denken / vorhaben',type:'irr',topic:'arbeit',
+   p:['pienso','piensas','piensa','pensamos','pensáis','piensan'],
+   r:['pensé','pensaste','pensó','pensamos','pensasteis','pensaron'],
+   f:['pensaré','pensarás','pensará','pensaremos','pensaréis','pensarán']},
+  {inf:'sentirse',de:'sich fühlen',type:'ref',topic:'gefuehle',
+   p:['me siento','te sientes','se siente','nos sentimos','os sentís','se sienten'],
+   r:['me sentí','te sentiste','se sintió','nos sentimos','os sentisteis','se sintieron'],
+   f:['me sentiré','te sentirás','se sentirá','nos sentiremos','os sentiréis','se sentirán']},
+  {inf:'querer',de:'wollen / mögen / lieben',type:'irr',topic:'gefuehle',
+   p:['quiero','quieres','quiere','queremos','queréis','quieren'],
+   r:['quise','quisiste','quiso','quisimos','quisisteis','quisieron'],
+   f:['querré','querrás','querrá','querremos','querréis','querrán']},
+  {inf:'decir',de:'sagen',type:'irr',topic:'gefuehle',
+   p:['digo','dices','dice','decimos','decís','dicen'],
+   r:['dije','dijiste','dijo','dijimos','dijisteis','dijeron'],
+   f:['diré','dirás','dirá','diremos','diréis','dirán']},
+  {inf:'preguntar',de:'fragen',type:'ar',topic:'gefuehle',
+   p:['pregunto','preguntas','pregunta','preguntamos','preguntáis','preguntan'],
+   r:['pregunté','preguntaste','preguntó','preguntamos','preguntasteis','preguntaron'],
+   f:['preguntaré','preguntarás','preguntará','preguntaremos','preguntaréis','preguntarán']},
+  {inf:'contestar',de:'antworten',type:'ar',topic:'gefuehle',
+   p:['contesto','contestas','contesta','contestamos','contestáis','contestan'],
+   r:['contesté','contestaste','contestó','contestamos','contestasteis','contestaron'],
+   f:['contestaré','contestarás','contestará','contestaremos','contestaréis','contestarán']},
+  {inf:'entender',de:'verstehen',type:'irr',topic:'gefuehle',
+   p:['entiendo','entiendes','entiende','entendemos','entendéis','entienden'],
+   r:['entendí','entendiste','entendió','entendimos','entendisteis','entendieron'],
+   f:['entenderé','entenderás','entenderá','entenderemos','entenderéis','entenderán']},
+  {inf:'oír',de:'hören',type:'irr',topic:'gefuehle',
+   p:['oigo','oyes','oye','oímos','oís','oyen'],
+   r:['oí','oíste','oyó','oímos','oísteis','oyeron'],
+   f:['oiré','oirás','oirá','oiremos','oiréis','oirán']},
+  {inf:'comprar',de:'kaufen',type:'ar',topic:'einkaufen',
+   p:['compro','compras','compra','compramos','compráis','compran'],
+   r:['compré','compraste','compró','compramos','comprasteis','compraron'],
+   f:['compraré','comprarás','comprará','compraremos','compraréis','comprarán']},
+  {inf:'pagar',de:'bezahlen',type:'ar',topic:'einkaufen',
+   p:['pago','pagas','paga','pagamos','pagáis','pagan'],
+   r:['pagué','pagaste','pagó','pagamos','pagasteis','pagaron'],
+   f:['pagaré','pagarás','pagará','pagaremos','pagaréis','pagarán']},
+  {inf:'costar',de:'kosten',type:'irr',topic:'einkaufen',impersonal:true,
+   p:['cuesto','cuestas','cuesta','costamos','costáis','cuestan'],
+   r:['costé','costaste','costó','costamos','costasteis','costaron'],
+   f:['costaré','costarás','costará','costaremos','costaréis','costarán']},
+  {inf:'buscar',de:'suchen',type:'ar',topic:'einkaufen',
+   p:['busco','buscas','busca','buscamos','buscáis','buscan'],
+   r:['busqué','buscaste','buscó','buscamos','buscasteis','buscaron'],
+   f:['buscaré','buscarás','buscará','buscaremos','buscaréis','buscarán']},
+  {inf:'vender',de:'verkaufen',type:'er',topic:'einkaufen',
+   p:['vendo','vendes','vende','vendemos','vendéis','venden'],
+   r:['vendí','vendiste','vendió','vendimos','vendisteis','vendieron'],
+   f:['venderé','venderás','venderá','venderemos','venderéis','venderán']},
+];
+
+const TOPICS = {
+  vorstellen:'Sich vorstellen', alltag:'Alltag & Tagesablauf', reisen:'Verreisen',
+  wetter:'Wetter', essen:'Essen & Trinken', freizeit:'Freizeit',
+  arbeit:'Arbeit & Organisation', gefuehle:'Gefühle & Kommunikation', einkaufen:'Einkaufen',
+};
+
+const SENTENCES = [
+  {de:'Ich spreche Spanisch.',es:'Yo hablo español.',hint:'hablar – yo – presente',topic:'vorstellen'},
+  {de:'Sprichst du Englisch?',es:'¿Hablas inglés?',hint:'hablar – tú – presente',topic:'vorstellen'},
+  {de:'Ich bin aus Deutschland.',es:'Yo soy de Alemania.',hint:'ser – yo – presente',topic:'vorstellen'},
+  {de:'Ich wohne in Berlin.',es:'Vivo en Berlín.',hint:'vivir – yo – presente',topic:'vorstellen'},
+  {de:'Ich heiße Ana.',es:'Me llamo Ana.',hint:'llamarse – yo – presente',topic:'vorstellen'},
+  {de:'Sie arbeitet in einem Büro.',es:'Ella trabaja en una oficina.',hint:'trabajar – ella – presente',topic:'vorstellen'},
+  {de:'Ich stehe um sieben Uhr auf.',es:'Me levanto a las siete.',hint:'levantarse – yo – presente',topic:'alltag'},
+  {de:'Um wie viel Uhr gehst du schlafen?',es:'¿A qué hora te acuestas?',hint:'acostarse – tú – presente',topic:'alltag'},
+  {de:'Sie duscht sich morgens.',es:'Ella se ducha por la mañana.',hint:'ducharse – ella – presente',topic:'alltag'},
+  {de:'Das Kind schläft acht Stunden.',es:'El niño duerme ocho horas.',hint:'dormir – él – presente',topic:'alltag'},
+  {de:'Wir kommen nach Hause zurück.',es:'Volvemos a casa.',hint:'volver – nosotros – presente',topic:'alltag'},
+  {de:'Wir bleiben zu Hause.',es:'Nos quedamos en casa.',hint:'quedarse – nosotros – presente',topic:'alltag'},
+  {de:'Ich gehe zum Supermarkt.',es:'Voy al supermercado.',hint:'ir – yo – presente',topic:'reisen'},
+  {de:'Sie kommt morgen.',es:'Ella viene mañana.',hint:'venir – ella – presente',topic:'reisen'},
+  {de:'Der Zug kommt um drei Uhr an.',es:'El tren llega a las tres.',hint:'llegar – él – presente',topic:'reisen'},
+  {de:'Ich bin am Samstag ins Kino gegangen.',es:'Fui al cine el sábado.',hint:'ir – yo – pretérito',topic:'reisen'},
+  {de:'Wirst du zur Party kommen?',es:'¿Vendrás a la fiesta?',hint:'venir – tú – futuro',topic:'reisen'},
+  {de:'Ich verliere immer meine Schlüssel.',es:'Siempre pierdo mis llaves.',hint:'perder – yo – presente',topic:'reisen'},
+  {de:'Heute regnet es viel.',es:'Hoy llueve mucho.',hint:'llover – presente',topic:'wetter'},
+  {de:'Im Winter schneit es oft.',es:'En invierno nieva a menudo.',hint:'nevar – presente',topic:'wetter'},
+  {de:'Heute ist es sehr heiß.',es:'Hoy hace mucho calor.',hint:'hacer – presente (Wetter)',topic:'wetter'},
+  {de:'Der Himmel ist bewölkt.',es:'El cielo está nublado.',hint:'estar – presente',topic:'wetter'},
+  {de:'Er isst einen Apfel.',es:'Él come una manzana.',hint:'comer – él – presente',topic:'essen'},
+  {de:'Was trinkst du?',es:'¿Qué bebes?',hint:'beber – tú – presente',topic:'essen'},
+  {de:'Wir bitten um die Rechnung.',es:'Pedimos la cuenta.',hint:'pedir – nosotros – presente',topic:'essen'},
+  {de:'Ich koche jeden Tag.',es:'Cocino todos los días.',hint:'cocinar – yo – presente',topic:'essen'},
+  {de:'Möchtest du das probieren?',es:'¿Quieres probarlo?',hint:'probar – tú – presente',topic:'essen'},
+  {de:'Sie spielen Fußball.',es:'Ellos juegan al fútbol.',hint:'jugar – ellos – presente',topic:'freizeit'},
+  {de:'Ich lese gern Bücher.',es:'Me gusta leer libros.',hint:'leer – Infinitiv',topic:'freizeit'},
+  {de:'Wir tanzen samstags.',es:'Bailamos los sábados.',hint:'bailar – nosotros – presente',topic:'freizeit'},
+  {de:'Ich kann dir helfen.',es:'Puedo ayudarte.',hint:'poder – yo – presente',topic:'arbeit'},
+  {de:'Die Stunde beginnt um neun Uhr.',es:'La clase empieza a las nueve.',hint:'empezar – ella – presente',topic:'arbeit'},
+  {de:'Ich weiß es nicht.',es:'No lo sé.',hint:'saber – yo – presente',topic:'arbeit'},
+  {de:'Wir werden am Montag eine Besprechung haben.',es:'Tendremos una reunión el lunes.',hint:'tener – nosotros – futuro',topic:'arbeit'},
+  {de:'Ich verstehe die Frage nicht.',es:'No entiendo la pregunta.',hint:'entender – yo – presente',topic:'gefuehle'},
+  {de:'Ich fühle mich heute sehr gut.',es:'Me siento muy bien hoy.',hint:'sentirse – yo – presente',topic:'gefuehle'},
+  {de:'Was sagst du?',es:'¿Qué dices?',hint:'decir – tú – presente',topic:'gefuehle'},
+  {de:'Ich höre nichts.',es:'No oigo nada.',hint:'oír – yo – presente',topic:'gefuehle'},
+  {de:'Wie viel kostet das?',es:'¿Cuánto cuesta esto?',hint:'costar – presente',topic:'einkaufen'},
+  {de:'Ich bezahle mit Karte.',es:'Pago con tarjeta.',hint:'pagar – yo – presente',topic:'einkaufen'},
+  {de:'Ich suche ein Geschenk.',es:'Busco un regalo.',hint:'buscar – yo – presente',topic:'einkaufen'},
+];
+
+const PRO = ['yo','tú','él/ella','nosotros','vosotros','ellos/ellas'];
+const TNAME = {p:'Presente',r:'Pretérito indefinido',f:'Futuro'};
+const SP = ['á','é','í','ó','ú','ñ','¿','¡'];
+
+// ── STAMMÄNDERUNGS-ERKENNUNG (für Hinweise) ───────────────────────────────────
+// Pro Verb hinterlegen wir den Änderungstyp, sofern vorhanden, fürs Hint-System.
+const STEM_CHANGES = {
+  // e -> ie
+  'despertarse':'e→ie','sentarse':'e→ie','pensar':'e→ie','empezar':'e→ie',
+  'entender':'e→ie','querer':'e→ie',
+  // o -> ue
+  'acostarse':'o→ue','dormir':'o→ue','volver':'o→ue','poder':'o→ue',
+  'volar':'o→ue','costar':'o→ue',
+  // e -> i
+  'pedir':'e→i','sentirse':'e→i (teilweise)',
+  // g in yo-Form
+  'salir':'g-Erweiterung (yo)','hacer':'g-Erweiterung (yo)','tener':'g-Erweiterung (yo)',
+  'venir':'g-Erweiterung (yo)','poner':'g-Erweiterung (yo)','decir':'g-Erweiterung (yo)',
+  'oír':'g-Erweiterung (yo)',
+  // unregelmäßig / besonders
+  'ser':'völlig unregelmäßig','ir':'völlig unregelmäßig','estar':'unregelmäßiger Akzent',
+  'saber':'unregelmäßige yo-Form (sé)','conocer':'g-Erweiterung (yo): conozco',
+};
+
+const STEM_HINTS_DE = {
+  'e→ie':'Bei diesem Verb wird in den meisten Formen (außer nosotros/vosotros) das e im Stamm zu ie. Denk an das e, das sich aufspaltet.',
+  'o→ue':'Bei diesem Verb wird in den meisten Formen (außer nosotros/vosotros) das o im Stamm zu ue.',
+  'e→i':'Bei diesem Verb wird in den meisten Formen das e im Stamm zu i.',
+  'e→i (teilweise)':'Achtung: in der yo/tú/él/ellos-Form wird ein e im Stamm zu ie oder i – schau genau hin.',
+  'g-Erweiterung (yo)':'Nur in der yo-Form bekommt der Stamm ein zusätzliches g (z. B. salgo, tengo, pongo).',
+  'völlig unregelmäßig':'Dieses Verb folgt keinem Muster – die Formen musst du einzeln auswendig lernen.',
+  'unregelmäßiger Akzent':'Achte besonders auf die Betonung/den Akzent in den Formen.',
+  'unregelmäßige yo-Form (sé)':'Nur die yo-Form ist unregelmäßig (sé), der Rest folgt dem normalen Muster.',
+  'g-Erweiterung (yo): conozco':'Nur in der yo-Form kommt ein zusätzliches zc dazu: conozco.',
+};
+
+// ── BEISPIELSATZ-KONTEXTE PRO VERB ────────────────────────────────────────────
+// Pro Verb: 2-3 zusammenhängende, einfache Sätze mit unterschiedlichen Personen,
+// jeweils für presente (p), pretérito (r) und futuro (f) vorbereitet.
+const EXAMPLES = {
+  llamarse:{
+    p:['Yo me llamo Pedro.','Mi amiga se llama Laura.','¿Y vosotros, cómo os llamáis?'],
+    r:['De niño, me llamé "el pequeño".','Antes ella se llamaba de otra forma.','Nos llamamos así desde la boda.'],
+    f:['El bebé se llamará Sofía.','¿Cómo se llamará tu nueva empresa?','Nos llamaremos por teléfono mañana.']},
+  ser:{
+    p:['Yo soy profesor.','Tú eres muy simpático.','Nosotros somos de Múnich.'],
+    r:['Ayer fui el primero en llegar.','Ella fue muy amable conmigo.','Fuimos buenos amigos en la escuela.'],
+    f:['Mañana seré el responsable del proyecto.','Tú serás un gran médico.','Seremos felices en la nueva casa.']},
+  tener:{
+    p:['Yo tengo dos hermanos.','Tú tienes mucha paciencia.','Nosotros tenemos una reunión hoy.'],
+    r:['Ayer tuve mucho trabajo.','Ella tuvo un buen día.','Tuvimos suerte con el tiempo.'],
+    f:['Mañana tendré más tiempo libre.','Tú tendrás éxito, seguro.','Tendremos vacaciones en agosto.']},
+  vivir:{
+    p:['Yo vivo en Hamburgo.','Tú vives cerca del parque.','Nosotros vivimos juntos desde 2020.'],
+    r:['Antes viví en Madrid dos años.','Ella vivió en el campo de niña.','Vivimos un verano inolvidable.'],
+    f:['El año que viene viviré en España.','¿Dónde vivirás tú después?','Viviremos cerca del mar.']},
+  trabajar:{
+    p:['Yo trabajo en una oficina.','Tú trabajas mucho los lunes.','Nosotros trabajamos juntos en el proyecto.'],
+    r:['Ayer trabajé hasta tarde.','Ella trabajó en un hospital.','Trabajamos todo el fin de semana.'],
+    f:['Mañana trabajaré desde casa.','Tú trabajarás con un equipo nuevo.','Trabajaremos en el nuevo edificio.']},
+  estudiar:{
+    p:['Yo estudio español todos los días.','Tú estudias en la universidad.','Nosotros estudiamos juntos para el examen.'],
+    r:['Anoche estudié dos horas.','Ella estudió mucho para el examen.','Estudiamos toda la tarde en la biblioteca.'],
+    f:['Mañana estudiaré la lección nueva.','Tú estudiarás medicina, ¿no?','Estudiaremos juntos el fin de semana.']},
+  conocer:{
+    p:['Yo conozco a tu hermana.','Tú conoces bien la ciudad.','Nosotros conocemos este restaurante.'],
+    r:['Ayer conocí a tu jefe.','Ella conoció a su pareja en Roma.','Conocimos un pueblo precioso.'],
+    f:['Mañana conoceré a tus padres.','Tú conocerás a mucha gente allí.','Conoceremos el museo nuevo.']},
+  hablar:{
+    p:['Yo hablo español e inglés.','Tú hablas muy rápido.','Nosotros hablamos por teléfono cada semana.'],
+    r:['Ayer hablé con mi madre.','Ella habló con el director.','Hablamos del proyecto durante una hora.'],
+    f:['Mañana hablaré con el profesor.','Tú hablarás en la reunión.','Hablaremos de esto más tarde.']},
+  levantarse:{
+    p:['Yo me levanto a las siete.','Tú te levantas muy temprano.','Nosotros nos levantamos tarde los domingos.'],
+    r:['Hoy me levanté a las seis.','Ella se levantó tarde y llegó tarde.','Nos levantamos juntos para ver el amanecer.'],
+    f:['Mañana me levantaré pronto.','Tú te levantarás antes que yo.','Nos levantaremos a las ocho.']},
+  despertarse:{
+    p:['Yo me despierto sin despertador.','Tú te despiertas de muy buen humor.','Nosotros nos despertamos con el ruido de la calle.'],
+    r:['Esta mañana me desperté tarde.','Ella se despertó con dolor de cabeza.','Nos despertamos a la misma hora.'],
+    f:['Mañana me despertaré temprano.','Tú te despertarás antes del viaje.','Nos despertaremos con el sol.']},
+  ducharse:{
+    p:['Yo me ducho por la mañana.','Tú te duchas antes de cenar.','Nosotros nos duchamos después de hacer deporte.'],
+    r:['Ayer me duché con agua fría.','Ella se duchó rápido antes de salir.','Nos duchamos después del partido.'],
+    f:['Esta noche me ducharé temprano.','Tú te ducharás después de mí.','Nos ducharemos antes de la fiesta.']},
+  acostarse:{
+    p:['Yo me acuesto a las once.','Tú te acuestas muy tarde.','Nosotros nos acostamos pronto entre semana.'],
+    r:['Anoche me acosté muy cansado.','Ella se acostó después de la película.','Nos acostamos tarde el sábado.'],
+    f:['Hoy me acostaré temprano.','Tú te acostarás después del viaje.','Nos acostaremos juntos después de cenar.']},
+  dormir:{
+    p:['Yo duermo ocho horas.','Tú duermes muy poco.','Nosotros dormimos la siesta los domingos.'],
+    r:['Anoche dormí muy bien.','Ella durmió en el sofá.','Dormimos en un hotel pequeño.'],
+    f:['Esta noche dormiré temprano.','Tú dormirás mejor mañana.','Dormiremos en una tienda de campaña.']},
+  salir:{
+    p:['Yo salgo de casa a las ocho.','Tú sales mucho los fines de semana.','Nosotros salimos a cenar esta noche.'],
+    r:['Ayer salí tarde del trabajo.','Ella salió con sus amigas.','Salimos juntos al cine.'],
+    f:['Mañana saldré temprano.','Tú saldrás conmigo al concierto.','Saldremos de viaje el viernes.']},
+  hacer:{
+    p:['Yo hago la compra los sábados.','Tú haces deporte cada día.','Nosotros hacemos la cena juntos.'],
+    r:['Ayer hice los deberes rápido.','Ella hizo un pastel delicioso.','Hicimos un viaje increíble.'],
+    f:['Mañana haré la limpieza.','Tú harás la presentación.','Haremos una fiesta el sábado.']},
+  volver:{
+    p:['Yo vuelvo a casa a las seis.','Tú vuelves siempre tarde.','Nosotros volvemos juntos en tren.'],
+    r:['Ayer volví muy cansado.','Ella volvió antes que nosotros.','Volvimos de vacaciones ayer.'],
+    f:['Mañana volveré pronto.','Tú volverás antes que yo.','Volveremos el domingo por la noche.']},
+  sentarse:{
+    p:['Yo me siento cerca de la ventana.','Tú te sientas siempre aquí.','Nosotros nos sentamos juntos en clase.'],
+    r:['Ayer me senté en primera fila.','Ella se sentó a mi lado.','Nos sentamos en el jardín.'],
+    f:['Hoy me sentaré más cerca.','Tú te sentarás conmigo.','Nos sentaremos en la terraza.']},
+  quedarse:{
+    p:['Yo me quedo en casa hoy.','Tú te quedas hasta tarde.','Nosotros nos quedamos en un hotel bonito.'],
+    r:['Ayer me quedé en la oficina.','Ella se quedó a dormir en mi casa.','Nos quedamos una semana en la playa.'],
+    f:['Mañana me quedaré en casa.','Tú te quedarás con nosotros.','Nos quedaremos hasta el domingo.']},
+  viajar:{
+    p:['Yo viajo mucho por trabajo.','Tú viajas a España cada verano.','Nosotros viajamos juntos a Perú.'],
+    r:['El año pasado viajé a Italia.','Ella viajó sola por Asia.','Viajamos en tren por el sur.'],
+    f:['El próximo año viajaré a Cusco.','Tú viajarás con tu familia.','Viajaremos juntos en mayo.']},
+  ir:{
+    p:['Yo voy al gimnasio.','Tú vas a la playa.','Nosotros vamos al cine esta noche.'],
+    r:['Ayer fui al médico.','Ella fue a la fiesta.','Fuimos a la montaña el fin de semana.'],
+    f:['Mañana iré al mercado.','Tú irás a la reunión.','Iremos juntos a la boda.']},
+  venir:{
+    p:['Yo vengo de Alemania.','Tú vienes mucho por aquí.','Nosotros venimos en autobús.'],
+    r:['Ayer vine en tren.','Ella vino a visitarme.','Vinimos juntos desde el aeropuerto.'],
+    f:['Mañana vendré a las nueve.','Tú vendrás con nosotros, ¿no?','Vendremos a la fiesta sin falta.']},
+  llegar:{
+    p:['Yo llego siempre puntual.','Tú llegas tarde a clase.','Nosotros llegamos juntos al aeropuerto.'],
+    r:['Ayer llegué a las diez.','Ella llegó antes que todos.','Llegamos justo a tiempo.'],
+    f:['Mañana llegaré por la tarde.','Tú llegarás antes que yo.','Llegaremos al hotel de noche.']},
+  subir:{
+    p:['Yo subo las escaleras cada día.','Tú subes al autobús aquí.','Nosotros subimos a la montaña juntos.'],
+    r:['Ayer subí al avión nervioso.','Ella subió rápido al tren.','Subimos al tejado para ver la ciudad.'],
+    f:['Mañana subiré la maleta yo solo.','Tú subirás por el ascensor.','Subiremos a la torre por la tarde.']},
+  llevar:{
+    p:['Yo llevo el paraguas siempre.','Tú llevas una maleta enorme.','Nosotros llevamos los regalos en el coche.'],
+    r:['Ayer llevé a mi hijo al colegio.','Ella llevó la comida a la fiesta.','Llevamos las maletas al hotel.'],
+    f:['Mañana llevaré el coche al taller.','Tú llevarás la cámara, ¿verdad?','Llevaremos comida para el viaje.']},
+  volar:{
+    p:['Yo vuelo a Madrid mañana.','Tú vuelas mucho por trabajo.','Nosotros volamos juntos a Lima.'],
+    r:['El año pasado volé a Perú.','Ella voló sola por primera vez.','Volamos toda la noche.'],
+    f:['El verano que viene volaré a Cusco.','Tú volarás con esa aerolínea.','Volaremos directos sin escalas.']},
+  reservar:{
+    p:['Yo reservo el hotel online.','Tú reservas siempre con tiempo.','Nosotros reservamos una mesa para dos.'],
+    r:['Ayer reservé el vuelo.','Ella reservó el hostal en Cusco.','Reservamos las entradas con antelación.'],
+    f:['Mañana reservaré el restaurante.','Tú reservarás los billetes de tren.','Reservaremos todo para el viaje.']},
+  perder:{
+    p:['Yo pierdo las llaves a menudo.','Tú pierdes el autobús cada día.','Nosotros perdemos tiempo en el tráfico.'],
+    r:['Ayer perdí mi cartera.','Ella perdió el vuelo por poco.','Perdimos el tren por cinco minutos.'],
+    f:['Si no me apuro, perderé el avión.','Tú perderás la paciencia, seguro.','Perderemos la conexión si no corremos.']},
+  llover:{
+    p:['Hoy llueve mucho en la ciudad.','En otoño llueve casi cada día.','Aquí siempre llueve por la tarde.'],
+    r:['Ayer llovió toda la noche.','La semana pasada llovió poco.','Anoche llovió con mucho viento.'],
+    f:['Mañana lloverá por la mañana.','Este fin de semana lloverá bastante.','El lunes lloverá en la costa.']},
+  nevar:{
+    p:['En invierno nieva en las montañas.','Aquí nieva poco normalmente.','En diciembre nieva casi siempre.'],
+    r:['El año pasado nevó mucho.','En enero nevó dos veces.','Nunca nevó tanto como ese invierno.'],
+    f:['Este invierno nevará bastante.','La próxima semana nevará en el norte.','Seguramente nevará en Navidad.']},
+  estar:{
+    p:['Yo estoy en casa ahora.','Tú estás muy ocupado hoy.','Nosotros estamos contentos con el resultado.'],
+    r:['Ayer estuve en el médico.','Ella estuvo enferma una semana.','Estuvimos de vacaciones en julio.'],
+    f:['Mañana estaré en la oficina.','Tú estarás cansado después del viaje.','Estaremos listos a las ocho.']},
+  comer:{
+    p:['Yo como fruta cada mañana.','Tú comes muy rápido.','Nosotros comemos juntos los domingos.'],
+    r:['Ayer comí en un restaurante nuevo.','Ella comió poco por la noche.','Comimos paella en la playa.'],
+    f:['Mañana comeré con mis padres.','Tú comerás en el trabajo, ¿no?','Comeremos juntos el sábado.']},
+  beber:{
+    p:['Yo bebo mucha agua.','Tú bebes café cada mañana.','Nosotros bebemos vino en las cenas.'],
+    r:['Ayer bebí un té muy rico.','Ella bebió zumo de naranja.','Bebimos algo fresco después del paseo.'],
+    f:['Esta noche beberé poco.','Tú beberás algo en la fiesta.','Beberemos un café antes de salir.']},
+  cocinar:{
+    p:['Yo cocino los fines de semana.','Tú cocinas muy bien.','Nosotros cocinamos juntos los domingos.'],
+    r:['Ayer cociné pasta para todos.','Ella cocinó una sopa deliciosa.','Cocinamos para diez personas.'],
+    f:['Esta noche cocinaré algo nuevo.','Tú cocinarás esta vez, ¿verdad?','Cocinaremos juntos para la fiesta.']},
+  pedir:{
+    p:['Yo pido la cuenta, por favor.','Tú pides siempre lo mismo.','Nosotros pedimos dos pizzas.'],
+    r:['Ayer pedí un café con leche.','Ella pidió ayuda al camarero.','Pedimos la cena para llevar.'],
+    f:['Hoy pediré algo diferente.','Tú pedirás el postre, seguro.','Pediremos la mesa para las nueve.']},
+  probar:{
+    p:['Yo pruebo comida nueva siempre.','Tú pruebas todos los platos.','Nosotros probamos el vino de la región.'],
+    r:['Ayer probé un plato típico.','Ella probó el ceviche por primera vez.','Probamos varios postres juntos.'],
+    f:['Hoy probaré algo picante.','Tú probarás esta receta nueva.','Probaremos el restaurante nuevo.']},
+  desayunar:{
+    p:['Yo desayuno café con tostadas.','Tú desayunas muy poco.','Nosotros desayunamos juntos los domingos.'],
+    r:['Hoy desayuné tarde.','Ella desayunó fruta y yogur.','Desayunamos en la terraza del hotel.'],
+    f:['Mañana desayunaré temprano.','Tú desayunarás antes de salir.','Desayunaremos juntos antes del vuelo.']},
+  jugar:{
+    p:['Yo juego al tenis los martes.','Tú juegas muy bien al fútbol.','Nosotros jugamos juntos los sábados.'],
+    r:['Ayer jugué un partido largo.','Ella jugó con sus primos.','Jugamos toda la tarde en el parque.'],
+    f:['Mañana jugaré con mis amigos.','Tú jugarás en el equipo nuevo.','Jugaremos un partido el domingo.']},
+  leer:{
+    p:['Yo leo antes de dormir.','Tú lees muchos libros.','Nosotros leemos el periódico juntos.'],
+    r:['Anoche leí un capítulo entero.','Ella leyó la noticia en voz alta.','Leímos la carta juntos.'],
+    f:['Esta noche leeré un poco más.','Tú leerás ese libro pronto.','Leeremos juntos en el sofá.']},
+  escuchar:{
+    p:['Yo escucho música por la mañana.','Tú escuchas podcasts en español.','Nosotros escuchamos la radio en el coche.'],
+    r:['Ayer escuché una canción nueva.','Ella escuchó el discurso entero.','Escuchamos el partido por la radio.'],
+    f:['Esta tarde escucharé el podcast.','Tú escucharás la explicación.','Escucharemos música en la fiesta.']},
+  mirar:{
+    p:['Yo miro la tele por la noche.','Tú miras el móvil demasiado.','Nosotros miramos fotos antiguas.'],
+    r:['Ayer miré una película buena.','Ella miró el mapa con cuidado.','Miramos el atardecer juntos.'],
+    f:['Esta noche miraré una serie.','Tú mirarás el partido conmigo.','Miraremos fotos del viaje.']},
+  correr:{
+    p:['Yo corro cada mañana.','Tú corres muy rápido.','Nosotros corremos juntos los domingos.'],
+    r:['Ayer corrí cinco kilómetros.','Ella corrió la maratón.','Corrimos por el parque toda la tarde.'],
+    f:['Mañana correré por la playa.','Tú correrás conmigo, ¿no?','Correremos juntos antes del trabajo.']},
+  bailar:{
+    p:['Yo bailo salsa los viernes.','Tú bailas muy bien.','Nosotros bailamos en todas las fiestas.'],
+    r:['Anoche bailé toda la noche.','Ella bailó con su pareja.','Bailamos hasta muy tarde.'],
+    f:['Esta noche bailaré contigo.','Tú bailarás en la boda.','Bailaremos en la fiesta del sábado.']},
+  poder:{
+    p:['Yo puedo ayudarte ahora.','Tú puedes venir si quieres.','Nosotros podemos hacerlo juntos.'],
+    r:['Ayer no pude llamarte.','Ella pudo terminar el trabajo a tiempo.','Pudimos resolver el problema rápido.'],
+    f:['Mañana podré ayudarte mejor.','Tú podrás venir a la fiesta.','Podremos viajar juntos en verano.']},
+  saber:{
+    p:['Yo sé hablar tres idiomas.','Tú sabes mucho de historia.','Nosotros sabemos la respuesta correcta.'],
+    r:['Ayer supe la noticia.','Ella supo la verdad por fin.','Supimos el resultado por la tarde.'],
+    f:['Pronto sabré los detalles.','Tú sabrás la nota mañana.','Sabremos el resultado el lunes.']},
+  empezar:{
+    p:['Yo empiezo a trabajar a las nueve.','Tú empiezas las clases en otoño.','Nosotros empezamos el proyecto hoy.'],
+    r:['Ayer empecé un libro nuevo.','Ella empezó su nuevo trabajo.','Empezamos el curso en septiembre.'],
+    f:['La próxima semana empezaré el gimnasio.','Tú empezarás pronto, seguro.','Empezaremos la reunión a las diez.']},
+  acabar:{
+    p:['Yo acabo el trabajo a las cinco.','Tú acabas siempre tarde.','Nosotros acabamos el proyecto este mes.'],
+    r:['Ayer acabé muy cansado.','Ella acabó el informe a tiempo.','Acabamos la reunión pronto.'],
+    f:['Hoy acabaré antes de las seis.','Tú acabarás el curso en junio.','Acabaremos el proyecto pronto.']},
+  necesitar:{
+    p:['Yo necesito más tiempo.','Tú necesitas descansar un poco.','Nosotros necesitamos ayuda con esto.'],
+    r:['Ayer necesité tu consejo.','Ella necesitó un médico urgente.','Necesitamos información extra.'],
+    f:['Mañana necesitaré el coche.','Tú necesitarás un paraguas.','Necesitaremos más dinero para el viaje.']},
+  escribir:{
+    p:['Yo escribo un diario cada noche.','Tú escribes correos muy claros.','Nosotros escribimos juntos el informe.'],
+    r:['Ayer escribí una carta larga.','Ella escribió un mensaje bonito.','Escribimos el proyecto entero.'],
+    f:['Mañana escribiré el resumen.','Tú escribirás la introducción.','Escribiremos el informe juntos.']},
+  pensar:{
+    p:['Yo pienso viajar en verano.','Tú piensas demasiado las cosas.','Nosotros pensamos lo mismo sobre esto.'],
+    r:['Ayer pensé mucho en ti.','Ella pensó una solución buena.','Pensamos en cambiar de casa.'],
+    f:['Mañana pensaré con calma.','Tú pensarás diferente después.','Pensaremos juntos en una solución.']},
+  sentirse:{
+    p:['Yo me siento bien hoy.','Tú te sientes cansado, ¿no?','Nosotros nos sentimos felices aquí.'],
+    r:['Ayer me sentí un poco mal.','Ella se sintió mejor después.','Nos sentimos muy a gusto allí.'],
+    f:['Mañana me sentiré mejor.','Tú te sentirás más tranquilo.','Nos sentiremos como en casa.']},
+  querer:{
+    p:['Yo quiero un café, por favor.','Tú quieres mucho a tu familia.','Nosotros queremos viajar este año.'],
+    r:['Ayer quise llamarte pero no pude.','Ella quiso ayudarte mucho.','Quisimos visitar el museo.'],
+    f:['Mañana querré descansar.','Tú querrás venir, seguro.','Querremos volver pronto.']},
+  decir:{
+    p:['Yo digo siempre la verdad.','Tú dices cosas muy interesantes.','Nosotros decimos lo mismo siempre.'],
+    r:['Ayer dije algo gracioso.','Ella dijo que vendría tarde.','Dijimos adiós en el aeropuerto.'],
+    f:['Mañana diré la verdad.','Tú dirás tu opinión, seguro.','Diremos que sí, claro.']},
+  preguntar:{
+    p:['Yo pregunto mucho en clase.','Tú preguntas cosas interesantes.','Nosotros preguntamos por el camino.'],
+    r:['Ayer pregunté la hora.','Ella preguntó por ti.','Preguntamos en la recepción.'],
+    f:['Mañana preguntaré al profesor.','Tú preguntarás en la oficina.','Preguntaremos por el precio.']},
+  contestar:{
+    p:['Yo contesto rápido los mensajes.','Tú contestas siempre con calma.','Nosotros contestamos juntos el examen.'],
+    r:['Ayer contesté todas las preguntas.','Ella contestó con una sonrisa.','Contestamos el correo enseguida.'],
+    f:['Mañana contestaré el email.','Tú contestarás la llamada.','Contestaremos pronto, prometido.']},
+  entender:{
+    p:['Yo entiendo bastante bien español.','Tú entiendes rápido las explicaciones.','Nosotros entendemos el problema ahora.'],
+    r:['Al final entendí la lección.','Ella entendió todo perfectamente.','Entendimos la situación enseguida.'],
+    f:['Pronto entenderé mejor el tema.','Tú entenderás con más práctica.','Entenderemos todo con tiempo.']},
+  oír:{
+    p:['Yo oigo música desde aquí.','Tú oyes muy bien.','Nosotros oímos un ruido extraño.'],
+    r:['Ayer oí una noticia importante.','Ella oyó pasos en la escalera.','Oímos el tren a lo lejos.'],
+    f:['Mañana oiré los resultados.','Tú oirás la diferencia, seguro.','Oiremos las noticias a las ocho.']},
+  comprar:{
+    p:['Yo compro fruta cada semana.','Tú compras ropa nueva a menudo.','Nosotros compramos pan cada mañana.'],
+    r:['Ayer compré un regalo bonito.','Ella compró zapatos nuevos.','Compramos billetes para el concierto.'],
+    f:['Mañana compraré la comida.','Tú comprarás el regalo, ¿verdad?','Compraremos los billetes hoy.']},
+  pagar:{
+    p:['Yo pago con tarjeta siempre.','Tú pagas la cuenta hoy.','Nosotros pagamos juntos el alquiler.'],
+    r:['Ayer pagué la factura.','Ella pagó la cena entera.','Pagamos la entrada por internet.'],
+    f:['Mañana pagaré el resto.','Tú pagarás la próxima vez.','Pagaremos a medias.']},
+  costar:{
+    p:['Esto cuesta veinte euros.','Las entradas cuestan poco.','El viaje cuesta bastante.'],
+    r:['Ese hotel costó muy caro.','La cena costó menos de lo esperado.','Los billetes costaron una fortuna.'],
+    f:['El nuevo modelo costará más.','La reforma costará mucho tiempo.','Las vacaciones costarán bastante.']},
+  buscar:{
+    p:['Yo busco un piso nuevo.','Tú buscas trabajo desde hace poco.','Nosotros buscamos un regalo especial.'],
+    r:['Ayer busqué el hotel en internet.','Ella buscó información sobre el viaje.','Buscamos la dirección juntos.'],
+    f:['Mañana buscaré otra opción.','Tú buscarás el camino correcto.','Buscaremos un buen restaurante.']},
+  vender:{
+    p:['Yo vendo libros usados online.','Tú vendes tu coche viejo.','Nosotros vendemos productos artesanales.'],
+    r:['Ayer vendí mi bicicleta.','Ella vendió su casa rápido.','Vendimos todo en el mercado.'],
+    f:['Pronto venderé el coche.','Tú venderás esos muebles.','Venderemos la casa este año.']},
+};
+
+
+let mode='quiz', tense='p', vfilter='all', topicFilter='all';
+let sc=0, stk=0, tot=0, rnd=0;
+let cv=null, cpi=0, cs=null;
+let attemptStage=0; // 0 = first try, 1 = second try (after wrong)
+
+function filteredVerbs(){
+  let l=VERBS;
+  if(vfilter==='reg') l=l.filter(v=>['ar','er','ir'].includes(v.type));
+  if(vfilter==='irr') l=l.filter(v=>v.type==='irr'||v.type==='ref');
+  if(topicFilter!=='all') l=l.filter(v=>v.topic===topicFilter);
+  return l.length ? l : VERBS;
+}
+function filteredSentences(){
+  let l=SENTENCES;
+  if(topicFilter!=='all') l=l.filter(s=>s.topic===topicFilter);
+  return l.length ? l : SENTENCES;
+}
+function rndVerb(){ const l=filteredVerbs(); return l[Math.floor(Math.random()*l.length)]; }
+function rndPi(verb){ 
+  if(verb && verb.impersonal) return 2; // always él/ella for impersonal
+  return Math.floor(Math.random()*6); 
+}
+function norm(s){ return s.trim().toLowerCase().replace(/[áàä]/g,'a').replace(/[éèë]/g,'e').replace(/[íìï]/g,'i').replace(/[óòö]/g,'o').replace(/[úùü]/g,'u').replace(/ñ/g,'n'); }
+function eq(a,b){ return a.trim().toLowerCase()===b.toLowerCase() || norm(a)===norm(b); }
+
+function switchMode(m){
+  mode=m; sc=0;stk=0;tot=0;rnd=0; cv=null;cs=null; attemptStage=0;
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['quiz','mc','table','transl'][i]===m));
+  newQuestion();
+}
+
+function newQuestion(){
+  attemptStage=0;
+  const root=document.getElementById('root');
+  if(mode==='quiz'){ cv=rndVerb(); cpi=rndPi(cv); root.innerHTML=buildQuiz(); }
+  else if(mode==='mc'){  cv=rndVerb(); cpi=rndPi(cv); root.innerHTML=buildMC(); }
+  else if(mode==='table'){ cv=rndVerb(); root.innerHTML=buildTable(); }
+  else { const l=filteredSentences(); cs=l[Math.floor(Math.random()*l.length)]; root.innerHTML=buildTransl(); }
+  attachEvents();
+}
+
+function buildSettings(){
+  const tenseRow = mode==='transl' ? '' : `
+    <label>Zeitform<select onchange="tense=this.value;resetScore();newQuestion()">
+      <option value="p" ${tense==='p'?'selected':''}>Presente</option>
+      <option value="r" ${tense==='r'?'selected':''}>Pretérito indefinido</option>
+      <option value="f" ${tense==='f'?'selected':''}>Futuro</option>
+    </select></label>
+    <label>Verben<select onchange="vfilter=this.value;resetScore();newQuestion()">
+      <option value="all" ${vfilter==='all'?'selected':''}>Alle</option>
+      <option value="reg" ${vfilter==='reg'?'selected':''}>Regelmäßig</option>
+      <option value="irr" ${vfilter==='irr'?'selected':''}>Unregelmäßig</option>
+    </select></label>`;
+  const topicOpts = Object.entries(TOPICS).map(([k,v])=>`<option value="${k}" ${topicFilter===k?'selected':''}>${v}</option>`).join('');
+  return `<div class="settings">
+    <label>Thema<select onchange="topicFilter=this.value;resetScore();newQuestion()">
+      <option value="all" ${topicFilter==='all'?'selected':''}>Alle Themen</option>
+      ${topicOpts}
+    </select></label>
+    ${tenseRow}
+  </div>`;
+}
+
+function resetScore(){ sc=0;stk=0;tot=0;rnd=0; }
+
+function buildScorebar(){
+  return `<div class="pbar-wrap"><div class="pbar" id="pbar" style="width:${Math.min(rnd/10*100,100)}%"></div></div>
+  <div class="scorebar">
+    <span class="pill" id="pill">✓ ${sc} / ${tot}</span>
+    <span class="streak">Serie: <b id="stk">${stk} 🔥</b></span>
+  </div>`;
+}
+
+function topicTag(t){ return `<span class="topic-tag">${TOPICS[t]||t}</span>`; }
+
+// Build the "¿Cómo se dice...?" question phrase, varying by pronoun/tense for naturalness
+function questionPhrase(verb, pi, tenseKey){
+  const de = verb.de.split(' / ')[0];
+  let tenseHint = '';
+  if(tenseKey==='r') tenseHint=' (Vergangenheit)';
+  if(tenseKey==='f') tenseHint=' (Zukunft)';
+  if(verb.impersonal){
+    // For impersonal verbs: ask for the "es ___t"-form, no pronoun shown
+    const esForm = {'llover':'es regnet','nevar':'es schneit','costar':'es kostet'}[verb.inf] || `es ${de}`;
+    return `¿Cómo se dice <b>"${esForm}"</b> en español?<span style="color:var(--teal);font-style:normal;font-size:.75em"> (unpersönlich${tenseHint})</span>`;
+  }
+  const pronounLabel = PRO[pi];
+  return `¿Cómo se dice <b>"${de}"</b> en español? <span style="color:var(--teal);font-style:normal;font-size:.75em">(${pronounLabel}${tenseHint})</span>`;
+}
+
+function buildQuiz(){
+  return buildSettings()+buildScorebar()+`
+  <div class="card">
+    <div class="badge">${TNAME[tense]}</div>
+    ${topicTag(cv.topic)}
+    <div class="question-text" id="qtext">${questionPhrase(cv,cpi,tense)}</div>
+    <hr>
+    <div class="prow">
+      ${cv.impersonal ? '' : `<span class="pro">${PRO[cpi]}</span>`}
+      <input id="ai" class="ans" type="text" placeholder="Antwort auf Spanisch…" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="hint-box" id="hintbox"></div>
+    <div class="sol" id="sol"></div>
+    <div class="chars">${SP.map(c=>`<button class="ch" onclick="ins('ai','${c}')">${c}</button>`).join('')}</div>
+  </div>
+  <div class="btns">
+    <button class="bg" id="skipBtn">Zeigen</button>
+    <button class="bp" id="checkBtn">Prüfen ↵</button>
+  </div>`;
+}
+
+function buildMC(){
+  const correct=cv[tense][cpi];
+  const wrongs=new Set(); let tries=0;
+  while(wrongs.size<3&&tries<300){ tries++;
+    const rv=VERBS[Math.floor(Math.random()*VERBS.length)];
+    // For impersonal verbs, only pick 3rd sg distractors from other verbs
+    const ri = cv.impersonal ? 2 : Math.floor(Math.random()*6);
+    const w=rv[tense][ri];
+    if(w!==correct) wrongs.add(w);
+  }
+  const opts=[...wrongs,correct].sort(()=>Math.random()-.5);
+  return buildSettings()+buildScorebar()+`
+  <div class="card">
+    <div class="badge">${TNAME[tense]}</div>
+    ${topicTag(cv.topic)}
+    <div class="question-text">${questionPhrase(cv,cpi,tense)}</div>
+    <hr>
+    ${cv.impersonal ? '' : `<div style="color:var(--teal);font-weight:500;margin-bottom:10px">${PRO[cpi]}</div>`}
+    <div class="choices">
+      ${opts.map(o=>`<button class="cbtn" data-v="${o.replace(/"/g,'&quot;')}" data-c="${correct.replace(/"/g,'&quot;')}">${o}</button>`).join('')}
+    </div>
+    <div class="sol" id="sol"></div>
+  </div>
+  <div class="btns" id="btns"></div>`;
+}
+
+function buildTable(){
+  const de = cv.de.split(' / ')[0];
+  let tableContent;
+  if(cv.impersonal){
+    // Only one row: the él/ella form (index 2)
+    const correct = cv[tense][2];
+    tableContent = `<table class="ct"><tbody>
+      <tr>
+        <td class="tp" style="color:var(--muted);font-style:italic">es …</td>
+        <td><input class="ti" data-i="2" data-c="${correct.replace(/"/g,'&quot;')}" type="text" placeholder="…" autocomplete="off" autocorrect="off" spellcheck="false">
+        <span class="tsol" id="ts2" style="display:none"></span></td>
+      </tr>
+    </tbody></table>
+    <div style="font-size:.75rem;color:var(--muted);margin-top:6px">Dieses Verb ist unpersönlich – es gibt nur eine Form.</div>`;
+  } else {
+    tableContent = `<table class="ct"><tbody>${PRO.map((p,i)=>`<tr>
+      <td class="tp">${p}</td>
+      <td><input class="ti" data-i="${i}" data-c="${cv[tense][i].replace(/"/g,'&quot;')}" type="text" placeholder="…" autocomplete="off" autocorrect="off" spellcheck="false">
+      <span class="tsol" id="ts${i}" style="display:none"></span></td>
+    </tr>`).join('')}</tbody></table>`;
+  }
+  return buildSettings()+buildScorebar()+`
+  <div class="card">
+    <div class="badge">${cv.impersonal ? 'Unpersönliches Verb' : 'Konjugiere komplett'} · ${TNAME[tense]}</div>
+    ${topicTag(cv.topic)}
+    <div class="question-text">¿Cómo se conjuga <b>"${de}"</b>?</div>
+    <hr>
+    ${tableContent}
+    <div class="chars" style="margin-top:10px">${SP.map(c=>`<button class="ch" onclick="insLast('${c}')">${c}</button>`).join('')}</div>
+    <div class="hint-box" id="hintbox"></div>
+    <div class="sol" id="sol"></div>
+  </div>
+  <div class="btns">
+    <button class="bg" id="skipBtn">Lösung zeigen</button>
+    <button class="bp" id="checkBtn">${cv.impersonal ? 'Prüfen' : 'Alle prüfen'}</button>
+  </div>`;
+}
+
+function buildTransl(){
+  return buildSettings()+buildScorebar()+`
+  <div class="card">
+    <div class="badge">🇩🇪 → 🇪🇸 Übersetze ins Spanische</div>
+    ${topicTag(cs.topic)}
+    <div class="tq">${cs.de}</div>
+    <div class="th">Hinweis: ${cs.hint}</div>
+    <input id="ti2" class="tans" type="text" placeholder="Spanische Übersetzung…" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div class="hint-box" id="hintbox"></div>
+    <div class="sol" id="sol"></div>
+    <div class="chars" style="margin-top:9px">${SP.map(c=>`<button class="ch" onclick="ins('ti2','${c}')">${c}</button>`).join('')}</div>
+  </div>
+  <div class="btns">
+    <button class="bg" id="skipBtn">Zeigen</button>
+    <button class="bp" id="checkBtn">Prüfen ↵</button>
+  </div>`;
+}
+
+// ── BEISPIELSÄTZE FORMATIEREN ─────────────────────────────────────────────────
+function exampleSentencesHtml(verb, tenseKey){
+  const ex = EXAMPLES[verb.inf];
+  if(!ex || !ex[tenseKey]) return '';
+  const sentences = ex[tenseKey];
+  const items = sentences.map(s=>`<div style="margin-top:4px">– ${s}</div>`).join('');
+  return `<div style="margin-top:10px;padding-top:9px;border-top:1px dashed rgba(232,201,109,.25)">
+    <span style="font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--gold)">Beispielsätze</span>
+    ${items}
+  </div>`;
+}
+
+// ── HINT GENERATION ───────────────────────────────────────────────────────────
+function getHint(verb, userVal, correct, pi){
+  const changeType = STEM_CHANGES[verb.inf];
+  const userNorm = norm(userVal||'');
+  const correctNorm = norm(correct);
+
+  // Translation likely wrong (user input doesn't even resemble the verb stem)
+  const stem = norm(verb.inf.replace(/(ar|er|ir|se)$/,''));
+  const looksUnrelated = userVal && stem.length>2 && !userNorm.includes(stem.slice(0,3)) && !correctNorm.includes(userNorm.slice(0,3)||'zzz');
+
+  if (looksUnrelated && userVal.trim().length>0) {
+    return {label:'Hinweis zur Bedeutung', text:`Du scheinst ein anderes Verb gemeint zu haben. Gesucht ist die Form von <b>"${verb.inf}"</b> (${verb.de}).`};
+  }
+
+  if (changeType) {
+    const txt = STEM_HINTS_DE[changeType] || `Dieses Verb hat eine Stammänderung: ${changeType}.`;
+    return {label:`Tipp: ${verb.inf} – ${changeType}`, text: txt};
+  }
+
+  // Reflexive verb forgot pronoun
+  if (verb.type==='ref' && userVal && !/^(me|te|se|nos|os)\s/.test(userVal.trim().toLowerCase())) {
+    return {label:'Tipp: Reflexives Verb', text:'Vergiss das Reflexivpronomen nicht (me/te/se/nos/os) vor der konjugierten Form!'};
+  }
+
+  // Regular verb - just remind of ending pattern
+  if(['ar','er','ir'].includes(verb.type)){
+    const endingMap = {ar:'-ar',er:'-er',ir:'-ir'};
+    return {label:'Tipp: Regelmäßiges Verb', text:`Das ist ein regelmäßiges ${endingMap[verb.type]}-Verb – wende das Standardmuster für ${TNAME[tense]} an.`};
+  }
+
+  return {label:'Tipp', text:'Schau dir die Endung für dieses Pronomen noch einmal genau an.'};
+}
+
+// ── EVENTS ────────────────────────────────────────────────────────────────────
+let lastInput=null;
+function attachEvents(){
+  document.querySelectorAll('.ti').forEach(el=>el.addEventListener('focus',()=>lastInput=el));
+
+  const ai=document.getElementById('ai');
+  const ti2=document.getElementById('ti2');
+  if(ai){ ai.focus(); ai.addEventListener('keydown',e=>{ if(e.key==='Enter') doCheck(); }); }
+  if(ti2){ ti2.focus(); ti2.addEventListener('keydown',e=>{ if(e.key==='Enter') doCheck(); }); }
+
+  const cb=document.getElementById('checkBtn');
+  const sb=document.getElementById('skipBtn');
+  if(cb) cb.addEventListener('click', doCheck);
+  if(sb) sb.addEventListener('click', doSkip);
+
+  document.querySelectorAll('.cbtn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      if(btn.disabled) return;
+      const val=btn.dataset.v, correct=btn.dataset.c;
+      const ok=eq(val,correct);
+      tot++; rnd++;
+      if(ok){sc++;stk++;}else{stk=0;}
+      document.querySelectorAll('.cbtn').forEach(b=>{
+        b.disabled=true;
+        if(eq(b.dataset.v,correct)) b.classList.add('ok');
+        else if(b===btn&&!ok) b.classList.add('bad');
+      });
+      const sol=document.getElementById('sol');
+      if(!ok){ sol.className='sol bad'; sol.innerHTML=`✗ Richtige Antwort: <strong>${correct}</strong>`; }
+      else { sol.className='sol ok'; sol.textContent='✓ Richtig!'; }
+      updateBar();
+      showNextBtn();
+    });
+  });
+}
+
+// QUIZ: first wrong attempt -> show hint + second chance. Second wrong -> reveal answer.
+function doCheck(){
+  if(mode==='quiz') return doCheckQuiz();
+  if(mode==='table') return doCheckTable();
+  if(mode==='transl') return doCheckTransl();
+}
+
+function doCheckQuiz(){
+  const inp=document.getElementById('ai');
+  const val=inp ? inp.value : '';
+  const correct=cv[tense][cpi];
+  const ok=eq(val,correct);
+
+  if(ok){
+    tot++; rnd++; sc++; stk++;
+    finishQuizQuestion(true, val, correct);
+    return;
+  }
+
+  if(attemptStage===0){
+    // first wrong try: give hint, allow retry, do NOT count yet as final
+    attemptStage=1;
+    inp.classList.add('retry');
+    const hint=getHint(cv, val, correct, cpi);
+    const hb=document.getElementById('hintbox');
+    hb.className='hint-box show';
+    hb.innerHTML=`<span class="hb-label">${hint.label}</span>${hint.text}<br><span style="opacity:.8">Versuch es noch einmal!</span>`;
+    inp.value='';
+    inp.focus();
+  } else {
+    // second wrong try: count as wrong, reveal
+    tot++; rnd++; stk=0;
+    inp.disabled=true; inp.classList.remove('retry'); inp.classList.add('bad');
+    finishQuizQuestion(false, val, correct);
+  }
+}
+
+function finishQuizQuestion(ok, val, correct){
+  const inp=document.getElementById('ai');
+  const cb=document.getElementById('checkBtn');
+  const sb=document.getElementById('skipBtn');
+  if(cb) cb.disabled=true;
+  if(sb) sb.disabled=true;
+  if(inp){ inp.disabled=true; inp.classList.remove('retry'); inp.classList.add(ok?'ok':'bad'); }
+  const sol=document.getElementById('sol');
+  if(ok){ sol.className='sol ok'; sol.innerHTML=`✓ Richtig!${exampleSentencesHtml(cv,tense)}`; }
+  else{ sol.className='sol bad'; sol.innerHTML=`✗ Deine letzte Eingabe: <s>${val||'–'}</s><br>Richtige Antwort: <strong>${correct}</strong>${exampleSentencesHtml(cv,tense)}`; }
+  const hb=document.getElementById('hintbox'); if(hb) hb.classList.remove('show');
+  updateBar(); showNextBtn();
+}
+
+function doCheckTable(){
+  const inputs=document.querySelectorAll('.ti');
+  let allOk=true, localSc=0, anyWrongVerbHint=null;
+  inputs.forEach((inp,i)=>{
+    const ok=eq(inp.value, inp.dataset.c);
+    inp.disabled=true; inp.classList.add(ok?'ok':'bad');
+    if(ok){ localSc++; } else {
+      allOk=false;
+      const ts=document.getElementById('ts'+i);
+      if(ts){ ts.textContent='→ '+inp.dataset.c; ts.style.display='block'; }
+      if(!anyWrongVerbHint) anyWrongVerbHint=getHint(cv, inp.value, inp.dataset.c, i);
+    }
+  });
+  const numInputs = inputs.length;
+  tot+=numInputs; sc+=localSc; rnd++;
+  if(allOk){stk++;}else{stk=0;}
+  const sol=document.getElementById('sol');
+  sol.className='sol '+(allOk?'ok':'bad');
+  sol.innerHTML=allOk?'✓ Alle richtig!':'✗ Falsche Antworten sind in Rot mit der richtigen Lösung darunter.'+exampleSentencesHtml(cv,tense);
+  if(!allOk && anyWrongVerbHint){
+    const hb=document.getElementById('hintbox');
+    hb.className='hint-box show';
+    hb.innerHTML=`<span class="hb-label">${anyWrongVerbHint.label}</span>${anyWrongVerbHint.text}`;
+  }
+  const cb=document.getElementById('checkBtn'); if(cb) cb.disabled=true;
+  const sb=document.getElementById('skipBtn'); if(sb) sb.disabled=true;
+  updateBar(); showNextBtn();
+}
+
+function doCheckTransl(){
+  const inp=document.getElementById('ti2');
+  const val=inp ? inp.value : '';
+  const correct=cs.es;
+  const ok=eq(val,correct);
+
+  if(ok){
+    tot++; rnd++; sc++; stk++;
+    finishTranslQuestion(true, val, correct);
+    return;
+  }
+
+  if(attemptStage===0){
+    attemptStage=1;
+    inp.classList.add('retry');
+    const hb=document.getElementById('hintbox');
+    hb.className='hint-box show';
+    hb.innerHTML=`<span class="hb-label">Tipp</span>Achte auf das Verb <b>${cs.hint.split('–')[0].trim()}</b> und das richtige Pronomen/die Endung.<br><span style="opacity:.8">Versuch es noch einmal!</span>`;
+    inp.value='';
+    inp.focus();
+  } else {
+    tot++; rnd++; stk=0;
+    inp.disabled=true; inp.classList.remove('retry'); inp.classList.add('bad');
+    finishTranslQuestion(false, val, correct);
+  }
+}
+
+function finishTranslQuestion(ok, val, correct){
+  const inp=document.getElementById('ti2');
+  const cb=document.getElementById('checkBtn');
+  const sb=document.getElementById('skipBtn');
+  if(cb) cb.disabled=true;
+  if(sb) sb.disabled=true;
+  if(inp){ inp.disabled=true; inp.classList.remove('retry'); inp.classList.add(ok?'ok':'bad'); }
+  const sol=document.getElementById('sol');
+  if(ok){ sol.className='sol ok'; sol.innerHTML=`✓ Richtig! <strong>${correct}</strong>`; }
+  else{
+    const verbObj = VERBS.find(v=>cs.hint.toLowerCase().startsWith(v.inf.toLowerCase()));
+    const exHtml = verbObj ? exampleSentencesHtml(verbObj, tense) : '';
+    sol.className='sol bad'; sol.innerHTML=`✗ Deine letzte Eingabe: <s>${val||'–'}</s><br>Richtige Antwort: <strong>${correct}</strong>${exHtml}`;
+  }
+  const hb=document.getElementById('hintbox'); if(hb) hb.classList.remove('show');
+  updateBar(); showNextBtn();
+}
+
+function doSkip(){
+  const cb=document.getElementById('checkBtn');
+  const sb=document.getElementById('skipBtn');
+  if(cb) cb.disabled=true;
+  if(sb) sb.disabled=true;
+  stk=0;
+  const hb=document.getElementById('hintbox'); if(hb) hb.classList.remove('show');
+
+  if(mode==='quiz'){
+    const inp=document.getElementById('ai');
+    if(inp) inp.disabled=true;
+    const correct=cv[tense][cpi];
+    const sol=document.getElementById('sol');
+    sol.className='sol bad'; sol.innerHTML=`Richtige Antwort: <strong>${correct}</strong>${exampleSentencesHtml(cv,tense)}`;
+
+  } else if(mode==='table'){
+    document.querySelectorAll('.ti').forEach((inp,i)=>{
+      inp.disabled=true; inp.classList.add('bad');
+      const ts=document.getElementById('ts'+i);
+      if(ts){ ts.textContent='→ '+inp.dataset.c; ts.style.display='block'; }
+    });
+    const sol=document.getElementById('sol');
+    sol.className='sol bad'; sol.innerHTML='Lösungen werden angezeigt.'+exampleSentencesHtml(cv,tense);
+
+  } else if(mode==='transl'){
+    const inp=document.getElementById('ti2');
+    if(inp) inp.disabled=true;
+    const verbObj = VERBS.find(v=>cs.hint.toLowerCase().startsWith(v.inf.toLowerCase()));
+    const exHtml = verbObj ? exampleSentencesHtml(verbObj, tense) : '';
+    const sol=document.getElementById('sol');
+    sol.className='sol bad'; sol.innerHTML=`Richtige Antwort: <strong>${cs.es}</strong>${exHtml}`;
+  }
+  showNextBtn();
+}
+
+function showNextBtn(){
+  const btns=document.getElementById('btns') || document.querySelector('.btns');
+  if(!btns) return;
+  btns.innerHTML=`<button class="bp" onclick="newQuestion()">Weiter →</button>`;
+}
+
+function updateBar(){
+  const pill=document.getElementById('pill'); if(pill) pill.textContent=`✓ ${sc} / ${tot}`;
+  const stkEl=document.getElementById('stk'); if(stkEl) stkEl.textContent=`${stk} 🔥`;
+  const pbar=document.getElementById('pbar'); if(pbar) pbar.style.width=Math.min(rnd/10*100,100)+'%';
+}
+
+function ins(id,c){
+  const el=document.getElementById(id); if(!el||el.disabled) return;
+  const s=el.selectionStart,e=el.selectionEnd;
+  el.value=el.value.slice(0,s)+c+el.value.slice(e);
+  el.selectionStart=el.selectionEnd=s+c.length; el.focus();
+}
+function insLast(c){
+  const el=lastInput||document.querySelector('.ti'); if(!el||el.disabled) return;
+  const s=el.selectionStart,e=el.selectionEnd;
+  el.value=el.value.slice(0,s)+c+el.value.slice(e);
+  el.selectionStart=el.selectionEnd=s+c.length; el.focus();
+}
+
+newQuestion();
+</script>
+</body>
+</html>
